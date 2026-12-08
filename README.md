@@ -18,16 +18,31 @@ A Linux desktop app that turns any YouTube video into an animated GIF that fits 
 ## Requirements
 
 - Linux
-- Python 3.12+
-- `ffmpeg` and `ffprobe` on `PATH` (the app checks at startup)
+- Python 3.12+ with Tkinter (`python3-tk`)
+- `ffmpeg` and `ffprobe` on `PATH`
 
 On Debian/Ubuntu:
 
 ```bash
-sudo apt install ffmpeg python3-tk
+sudo apt install ffmpeg python3-tk python3-venv
 ```
 
 ## Installation
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x6coding/youtube-to-discord-gif/master/install.sh | bash
+```
+
+This installs the app into an isolated environment under `~/.local/share/discord-gif-maker`, adds the `discord-gif-maker` command to `~/.local/bin`, and creates a desktop launcher in your applications menu. Re-run the same command anytime to update.
+
+To uninstall:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x6coding/youtube-to-discord-gif/master/install.sh | bash -s -- --uninstall
+```
+
+<details>
+<summary>Manual / developer install</summary>
 
 ```bash
 git clone https://github.com/x6coding/youtube-to-discord-gif.git
@@ -37,10 +52,14 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+</details>
+
 ## Usage
 
+Launch **YouTube to Discord GIF** from your applications menu, or run:
+
 ```bash
-python main.py
+discord-gif-maker
 ```
 
 1. Paste a YouTube URL and click **Load Video**.
