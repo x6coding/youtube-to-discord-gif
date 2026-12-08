@@ -2,6 +2,9 @@
 name = "discord-gif-maker"
 version = "0.1.0"
 description = "Download YouTube clips and encode animated GIFs that fit Discord's avatar file-size limit."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "x6coding" }]
 requires-python = ">=3.12"
 dependencies = [
     "yt-dlp",
@@ -10,6 +13,19 @@ dependencies = [
     "pillow",
     "pytest",
 ]
+
+[project.urls]
+Repository = "https://github.com/x6coding/youtube-to-discord-gif"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Explicit on purpose: flat-layout auto-discovery flattens src/'s modules
+# to top level, which breaks `import src.*` and risks shadowing real
+# packages.
+[tool.setuptools]
+packages = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
