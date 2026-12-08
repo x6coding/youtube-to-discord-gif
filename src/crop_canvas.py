@@ -24,16 +24,19 @@ from typing import Any
 import customtkinter as ctk
 from PIL import Image, ImageTk
 
-# Crop-widget geometry and palette (dark mode, per AGENTS.md).
+# Crop-widget geometry and palette (warm obsidian + emerald/ember theme).
 CANVAS_W = 640
 CANVAS_H = 360
 MIN_CROP_SCALE = 0.25
 MAX_CROP_SCALE = 1.0
 OUTLINE_WIDTH = 2
-BG_COLOR = "#1a1a1a"
-OUTLINE_COLOR = "#4ade80"
-GRID_COLOR = "#94a3b8"
-PLACEHOLDER_COLOR = "#6b7280"
+CORNER_LEN = 12
+CORNER_WIDTH = 3
+BG_COLOR = "#0E0A08"
+OUTLINE_COLOR = "#34D399"
+CORNER_COLOR = "#F97316"
+GRID_COLOR = "#78685E"
+PLACEHOLDER_COLOR = "#78685E"
 
 # Receives the current (crop_x_norm, crop_y_norm, crop_scale) triple.
 CropChangeCallback = Callable[[float, float, float], None]
@@ -203,36 +206,70 @@ class CropCanvas(ctk.CTkFrame):
     def _draw_placeholder(self) -> None:
         """Show a hint on the empty canvas before any frame is loaded."""
         self._canvas.delete("all")
+        cx, cy = CANVAS_W / 2.0, CANVAS_H / 2.0
+        self._canvas.create_rectangle(
+            cx - 110,
+            cy - 44,
+            cx + 110,
+            cy + 44,
+            outline="#2E221B",
+            width=1,
+            dash=(4, 4),
+            tags=("placeholder",),
+        )
         self._canvas.create_text(
-            CANVAS_W / 2.0,
-            CANVAS_H / 2.0,
-            text="Load a video to preview frames here",
+            cx,
+            cy - 10,
+            text="No Video Loaded",
+            fill="#FAF5F0",
+            font=("Sans", 13, "bold"),
+            tags=("placeholder",),
+        )
+        self._canvas.create_text(
+            cx,
+            cy + 14,
+            text="Paste a YouTube URL above to preview & crop",
             fill=PLACEHOLDER_COLOR,
+            font=("Sans", 10),
             tags=("placeholder",),
         )
 
     def _redraw_crop_box(self) -> None:
-        """Redraw the 2px outline plus 3x3 grid at the current position."""
+        """Redraw the 2px outline, 3x3 grid, and corner accents."""
         self._canvas.delete("crop")
         if not self._has_frame:
             return
         side = self._box_side()
         x0, y0 = self._box_x, self._box_y
         x1, y1 = x0 + side, y0 + side
+        for frac in (1.0 / 3.0, 2.0 / 3.0):
+            gx = x0 + side * frac
+            gy = y0 + side * frac
+            self._canvas.create_line(
+                gx, y0, gx, y1, fill=GRID_COLOR, dash=(3, 3), tags=("crop",)
+            )
+            self._canvas.create_line(
+                x0, gy, x1, gy, fill=GRID_COLOR, dash=(3, 3), tags=("crop",)
+            )
         self._canvas.create_rectangle(
             x0, y0, x1, y1,
             outline=OUTLINE_COLOR,
             width=OUTLINE_WIDTH,
             tags=("crop",),
         )
-        for frac in (1.0 / 3.0, 2.0 / 3.0):
-            gx = x0 + side * frac
-            gy = y0 + side * frac
+        arm = min(CORNER_LEN, side / 4.0)
+        corners = (
+            (x0, y0 + arm, x0, y0, x0 + arm, y0),
+            (x1 - arm, y0, x1, y0, x1, y0 + arm),
+            (x0, y1 - arm, x0, y1, x0 + arm, y1),
+            (x1 - arm, y1, x1, y1, x1, y1 - arm),
+        )
+        for pts in corners:
             self._canvas.create_line(
-                gx, y0, gx, y1, fill=GRID_COLOR, tags=("crop",)
-            )
-            self._canvas.create_line(
-                x0, gy, x1, gy, fill=GRID_COLOR, tags=("crop",)
+                *pts,
+                fill=CORNER_COLOR,
+                width=CORNER_WIDTH,
+                tags=("crop",),
             )
 
     def _fire_change(self) -> None:

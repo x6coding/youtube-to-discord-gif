@@ -6,6 +6,8 @@ A Linux desktop app that turns any YouTube video into an animated GIF that fits 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Python: 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
 
+![YouTube to Discord GIF](assets/screenshot.png)
+
 ## Features
 
 - **YouTube download** — best H.264 MP4 capped at 720p via `yt-dlp`
