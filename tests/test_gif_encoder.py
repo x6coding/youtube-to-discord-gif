@@ -310,12 +310,14 @@ class TestPresetStepDown:
     def test_palette_cleaned_up_even_on_failure(self, tmp_path: Path) -> None:
         fake = FakeFFmpeg([5 * MB] * 4)
 
+        out_gif = tmp_path / "out.gif"
         with pytest.raises(SizeLimitExceededError):
-            _encode(fake, tmp_path / "out.gif", _config())
+            _encode(fake, out_gif, _config())
 
         palette = fake.palette_path_of(fake.palette_passes[0])
         assert not palette.exists()
         assert not palette.parent.exists()
+        assert not out_gif.exists()
 
 
 class TestProgressCallback:
@@ -343,3 +345,18 @@ class TestProgressCallback:
         fake = FakeFFmpeg([100 * 1024])
         result = _encode(fake, tmp_path / "out.gif", _config())
         assert result.preset_index == 0
+
+    def test_ffmpeg_error_surfaces_last_stderr_line(self, tmp_path: Path) -> None:
+        def boom(*_args: object, **_kwargs: object) -> object:
+            raise subprocess.CalledProcessError(
+                1, ["ffmpeg"], stderr="banner line\nInvalid data found\n"
+            )
+
+        with (
+            patch("src.gif_encoder.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("src.gif_encoder.subprocess.run", side_effect=boom),
+            pytest.raises(RuntimeError, match="Invalid data found"),
+        ):
+            encode_to_target_size(
+                Path("in.mp4"), tmp_path / "out.gif", 1280, 720, _config()
+            )

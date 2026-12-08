@@ -27,7 +27,7 @@ class ClipConfig:
     """User-selected clip range plus crop and size-limit settings.
 
     Crop position is stored only as normalized coordinates; raw canvas
-    pixels never live here (see ``src.previeweer.compute_crop_rect``).
+    pixels never live here (see ``src.previewer.compute_crop_rect``).
     """
 
     start_sec: float

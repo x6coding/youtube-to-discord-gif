@@ -336,3 +336,10 @@ class TestVideoPreviewer:
         assert errors == []
         assert len(results) == 12
         assert all(size == (320, 240) for size in results)
+
+    def test_eof_seek_steps_back_once(self, sample_video: Path) -> None:
+        previewer = VideoPreviewer()
+        _, _, _, duration = previewer.open(sample_video)
+        frame = previewer.get_frame_at(duration)
+        previewer.close()
+        assert frame.size == (320, 240)

@@ -100,6 +100,11 @@ class VideoPreviewer:
                 cv2.CAP_PROP_POS_MSEC, max(0.0, timestamp_sec) * 1000.0
             )
             ok, frame = self._cap.read()
+            if (not ok or frame is None) and timestamp_sec > 0.0:
+                self._cap.set(
+                    cv2.CAP_PROP_POS_MSEC, max(0.0, timestamp_sec - 0.1) * 1000.0
+                )
+                ok, frame = self._cap.read()
             if not ok or frame is None:
                 raise RuntimeError(
                     f"Failed to read frame at {timestamp_sec:.3f}s"

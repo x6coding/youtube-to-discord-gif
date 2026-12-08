@@ -821,9 +821,19 @@ class DiscordGifApp(ctk.CTk):
 
     def _download_worker(self, url: str) -> None:
         """Fetch metadata + MP4 and open the previewer; off the GUI thread."""
+        def on_progress(pct: float) -> None:
+            self.after(
+                0,
+                lambda p=pct: self._set_status(
+                    f"Downloading... {p:.0f}%", tone="busy"
+                ),
+            )
+
         try:
             info = fetch_video_info(url)
-            path = download_mp4(url, Path(self._tempdir.name))
+            path = download_mp4(
+                url, Path(self._tempdir.name), progress_cb=on_progress
+            )
             width, height, fps, duration = self._previewer.open(path)
             info.local_path = path
         except (InvalidURLError, DownloadError) as exc:
@@ -850,6 +860,9 @@ class DiscordGifApp(ctk.CTk):
         self, info: VideoInfo, width: int, height: int, fps: float, duration: float
     ) -> None:
         """Main-thread reaction to a finished download: reset clip state."""
+        old_path = self._video_info.local_path if self._video_info else None
+        if old_path is not None and old_path != info.local_path:
+            old_path.unlink(missing_ok=True)
         self._video_info = info
         self._video_width = width
         self._video_height = height

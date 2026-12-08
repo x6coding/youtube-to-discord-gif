@@ -81,30 +81,35 @@ def _encode_pass(
     ]
     run_kwargs = {"check": True, "capture_output": True, "text": True}
 
-    # Pass 1: build an optimized palette for this preset's settings.
-    subprocess.run(
-        [
-            "ffmpeg", "-y",
-            *trim,
-            "-vf",
-            f"{chain},palettegen=max_colors={colors}:stats_mode=diff",
-            str(palette_path),
-        ],
-        **run_kwargs,
-    )
+    try:
+        # Pass 1: build an optimized palette for this preset's settings.
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                *trim,
+                "-vf",
+                f"{chain},palettegen=max_colors={colors}:stats_mode=diff",
+                str(palette_path),
+            ],
+            **run_kwargs,
+        )
 
-    # Pass 2: map the palette in as the second input ([1:v]) and encode.
-    subprocess.run(
-        [
-            "ffmpeg", "-y",
-            *trim,
-            "-i", str(palette_path),
-            "-filter_complex",
-            f"{chain}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
-            str(output_gif),
-        ],
-        **run_kwargs,
-    )
+        # Pass 2: map the palette in as the second input ([1:v]) and encode.
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                *trim,
+                "-i", str(palette_path),
+                "-filter_complex",
+                f"{chain}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+                str(output_gif),
+            ],
+            **run_kwargs,
+        )
+    except subprocess.CalledProcessError as exc:
+        lines = [ln.strip() for ln in (exc.stderr or "").splitlines() if ln.strip()]
+        detail = lines[-1] if lines else str(exc)
+        raise RuntimeError(f"ffmpeg failed: {detail}") from exc
 
 
 def encode_to_target_size(
@@ -118,7 +123,7 @@ def encode_to_target_size(
     """Encode ``input_mp4`` into a GIF that fits under ``config.max_size_mb``.
 
     The square crop is computed from ``config`` via
-    :func:`src.previeweer.compute_crop_rect`. The four quality presets in
+    :func:`src.previewer.compute_crop_rect`. The four quality presets in
     :data:`QUALITY_PRESETS` are tried best-first; each attempt runs the
     two-pass ffmpeg pipeline and the result is accepted as soon as
     ``output_gif`` is at or under ``int(max_size_mb * 1024 * 1024)`` bytes.
@@ -164,4 +169,5 @@ def encode_to_target_size(
                 # Only report step-downs; 100.0 is reserved for success.
                 progress_cb((preset_index + 1) / total_presets * 100.0)
 
+    output_gif.unlink(missing_ok=True)
     raise SizeLimitExceededError(last_size, limit_bytes)
