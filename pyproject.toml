@@ -3,7 +3,8 @@ name = "discord-gif-maker"
 version = "0.1.0"
 description = "Download YouTube clips and encode animated GIFs that fit Discord's avatar file-size limit."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "x6coding" }]
 requires-python = ">=3.12"
 dependencies = [
@@ -21,7 +22,7 @@ discord-gif-maker = "main:main"
 Repository = "https://github.com/x6coding/youtube-to-discord-gif"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 # Explicit on purpose: flat-layout auto-discovery flattens src/'s modules
