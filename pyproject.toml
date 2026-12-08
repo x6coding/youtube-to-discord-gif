@@ -1,0 +1,16 @@
+[project]
+name = "discord-gif-maker"
+version = "0.1.0"
+description = "Download YouTube clips and encode animated GIFs that fit Discord's avatar file-size limit."
+requires-python = ">=3.12"
+dependencies = [
+    "yt-dlp",
+    "customtkinter",
+    "opencv-python-headless",
+    "pillow",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
